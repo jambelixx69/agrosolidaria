@@ -1,0 +1,531 @@
+import React, { useState } from 'react';
+import { 
+  Leaf, 
+  Users, 
+  MapPin, 
+  BarChart3, 
+  FileText, 
+  CheckCircle2, 
+  Sprout, 
+  AlertTriangle,
+  Target,
+  Menu,
+  X,
+  ChevronDown,
+  DollarSign
+} from 'lucide-react';
+
+// Colores corporativos sugeridos basados en la naturaleza del proyecto (Aguacate/Plátano/Tierra)
+const colors = {
+  primary: "bg-green-700",
+  secondary: "bg-yellow-500",
+  accent: "bg-emerald-900",
+  text: "text-gray-800",
+  light: "bg-gray-50"
+};
+
+// Datos extraídos de: PY- Guajira- Aguacate.docx y ESTUDIO DE PREINVERSION
+const generalInfo = {
+  projectTitle: "Establecimiento de 1.000 Hectáreas de Aguacate Lorena",
+  organization: "AGROSOLIDARIA SECCIONAL URUMITAGUAJIRA",
+  nit: "900564233-4",
+  repLegal: "Yuber Yesid Molina Rojas",
+  location: "La Guajira, Colombia",
+  slogan: "Sembrando el futuro post-carbón de La Guajira"
+};
+
+// Datos extraídos de: presupuesto propuesta aguacate...csv
+const financialSummary = [
+  { category: "Material Vegetal (Aguacate)", value: "3.366.000.000", detail: "204.000 árboles + 10% resiembra" },
+  { category: "Material Vegetal (Plátano)", value: "1.562.500.000", detail: "625.000 colinos para asocio" },
+  { category: "Asistencia Técnica", value: "753.600.000", detail: "Ingenieros, Técnicos y Auxiliares" },
+  { category: "Insumos Agrícolas", value: "Variable según etapa", detail: "Fertilizantes, Enmiendas, MIPE" }
+];
+
+// Datos extraídos de: documento apoyo proyecto aguacate.docx y contexto usuario
+const odsImpact = [
+  { id: 1, title: "Fin de la Pobreza", desc: "Generación de ingresos para 1.000 familias ante el cierre de minas." },
+  { id: 8, title: "Trabajo Decente", desc: "Formalización laboral rural y relevo generacional." },
+  { id: 12, title: "Producción Responsable", desc: "Certificación Global GAP y prácticas agroecológicas." },
+  { id: 13, title: "Acción por el Clima", desc: "Reforestación productiva y captura de carbono." }
+];
+
+const locations = [
+  "Barrancas (100 Ha)", "Fonseca (100 Ha)", "Distracción (100 Ha)", 
+  "San Juan del Cesar (200 Ha)", "El Molino (100 Ha)", 
+  "Urumita (300 Ha - Sede)", "La Jagua del Pilar (100 Ha)"
+];
+
+const Navigation = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen }) => (
+  <nav className="bg-white shadow-md sticky top-0 z-50">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex justify-between h-20">
+        <div className="flex items-center">
+          <Leaf className="h-8 w-8 text-green-700 mr-2" />
+          <div className="flex flex-col">
+            <span className="font-bold text-xl tracking-tight text-green-900">AGROSOLIDARIA</span>
+            <span className="text-xs text-gray-500 font-semibold tracking-widest">PMO GUAJIRA</span>
+          </div>
+        </div>
+        
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center space-x-8">
+          {['Inicio', 'Técnico', 'Gestión PMO', 'Impacto Social', 'Legal'].map((item) => (
+            <button
+              key={item}
+              onClick={() => setActiveTab(item)}
+              className={`${activeTab === item ? 'text-green-700 border-b-2 border-green-700' : 'text-gray-500 hover:text-green-700'} px-3 py-2 text-sm font-medium transition-colors duration-200`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <div className="md:hidden flex items-center">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-gray-500 hover:text-green-700">
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Mobile Menu Panel */}
+    {mobileMenuOpen && (
+      <div className="md:hidden bg-white border-b border-gray-200">
+        <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+          {['Inicio', 'Técnico', 'Gestión PMO', 'Impacto Social', 'Legal'].map((item) => (
+            <button
+              key={item}
+              onClick={() => { setActiveTab(item); setMobileMenuOpen(false); }}
+              className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-green-700 hover:bg-green-50"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+  </nav>
+);
+
+const Hero = ({ setActiveTab }) => (
+  <div className="relative bg-emerald-900 text-white overflow-hidden">
+    <div className="absolute inset-0">
+      <img 
+        src="https://images.unsplash.com/photo-1601039641847-7857b994d704?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" 
+        alt="Cultivo de Aguacate" 
+        className="w-full h-full object-cover opacity-20"
+      />
+    </div>
+    <div className="relative max-w-7xl mx-auto py-24 px-4 sm:py-32 sm:px-6 lg:px-8">
+      <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl mb-6">
+        Del Carbón al <span className="text-yellow-400">Oro Verde</span>
+      </h1>
+      <p className="mt-6 text-xl text-gray-100 max-w-3xl">
+        Transformando la economía de La Guajira a través del establecimiento de 1.000 hectáreas de Aguacate Lorena y Plátano Hartón. Un proyecto de vida para 1.000 familias ante el reto del cierre minero.
+      </p>
+      <div className="mt-10 flex gap-4">
+        <button onClick={() => setActiveTab('Técnico')} className="bg-yellow-500 text-emerald-900 font-bold py-3 px-8 rounded-lg hover:bg-yellow-400 transition shadow-lg">
+          Ver Ficha Técnica
+        </button>
+        <button onClick={() => setActiveTab('Impacto Social')} className="bg-transparent border-2 border-white text-white font-bold py-3 px-8 rounded-lg hover:bg-white hover:text-emerald-900 transition">
+          Impacto ODS
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+const SectionTitle = ({ title, subtitle }) => (
+  <div className="text-center mb-12">
+    <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">{title}</h2>
+    <p className="mt-4 text-lg text-gray-500 max-w-2xl mx-auto">{subtitle}</p>
+    <div className="mt-4 flex justify-center">
+      <div className="w-24 h-1 bg-green-600 rounded"></div>
+    </div>
+  </div>
+);
+
+const TechnicalTab = () => (
+  <div className="py-12 bg-white">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionTitle 
+        title="Ficha Técnica del Proyecto" 
+        subtitle="Basado en el Estudio de Preinversión y Plan de Dirección (PMBOK)" 
+      />
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h3 className="flex items-center text-xl font-bold text-green-800 mb-4">
+            <Sprout className="mr-2" /> El Producto
+          </h3>
+          <ul className="space-y-4">
+            <li className="flex justify-between border-b pb-2">
+              <span className="font-semibold text-gray-600">Cultivo Principal:</span>
+              <span className="text-gray-900">Aguacate Variedad Lorena</span>
+            </li>
+            <li className="flex justify-between border-b pb-2">
+              <span className="font-semibold text-gray-600">Cultivo Asociado:</span>
+              <span className="text-gray-900">Plátano Hartón (Sombra transitoria)</span>
+            </li>
+            <li className="flex justify-between border-b pb-2">
+              <span className="font-semibold text-gray-600">Densidad de Siembra:</span>
+              <span className="text-gray-900">204 Árboles/Ha (Aguacate)</span>
+            </li>
+            <li className="flex justify-between border-b pb-2">
+              <span className="font-semibold text-gray-600">Distancia de Siembra:</span>
+              <span className="text-gray-900">7x7 metros en cuadro</span>
+            </li>
+             <li className="flex justify-between border-b pb-2">
+              <span className="font-semibold text-gray-600">Estándar de Calidad:</span>
+              <span className="text-gray-900">Calidad Extra (400-1100g)</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h3 className="flex items-center text-xl font-bold text-green-800 mb-4">
+            <MapPin className="mr-2" /> Cobertura Geográfica
+          </h3>
+          <p className="text-gray-600 mb-4 text-sm">
+            El proyecto abarca 7 municipios del sur de La Guajira, distribuidos estratégicamente para optimizar la logística y el impacto social.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {locations.map((loc, index) => (
+              <div key={index} className="flex items-center text-sm text-gray-700 bg-white px-3 py-2 rounded border border-gray-200">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                {loc}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-10 bg-emerald-50 p-8 rounded-xl border border-emerald-100">
+        <h3 className="text-xl font-bold text-emerald-900 mb-4">Paquete Tecnológico y Ambiental</h3>
+        <p className="text-gray-700 mb-4">
+          Según el <strong>Componente 1.4 de la EDT</strong> y el Plan de Manejo Ambiental (PMA), implementamos:
+        </p>
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="bg-white p-4 rounded shadow-sm">
+            <strong className="block text-green-700 mb-2">MIPE</strong>
+            <p className="text-sm text-gray-600">Manejo Integrado de Plagas y Enfermedades con énfasis en control biológico para reducir carga química.</p>
+          </div>
+          <div className="bg-white p-4 rounded shadow-sm">
+            <strong className="block text-green-700 mb-2">Fertilización</strong>
+            <p className="text-sm text-gray-600">Basada en análisis de suelos específicos por municipio y requerimientos nutricionales del Aguacate Lorena.</p>
+          </div>
+          <div className="bg-white p-4 rounded shadow-sm">
+            <strong className="block text-green-700 mb-2">Gestión de Residuos</strong>
+            <p className="text-sm text-gray-600">Alianza con Campo Limpio para la disposición final de envases y empaques de agroquímicos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const PMOTab = () => (
+  <div className="py-12 bg-gray-50">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionTitle 
+        title="Gestión del Proyecto (PMO)" 
+        subtitle="Monitoreo y Control basado en el Plan de Dirección del Proyecto" 
+      />
+
+      {/* Stakeholders Matrix */}
+      <div className="mb-12">
+        <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
+          <Users className="mr-2" /> Registro de Interesados (Stakeholders)
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+            <h4 className="font-bold text-blue-900">Patrocinador (Sponsor)</h4>
+            <p className="text-xl font-bold mt-2">Ministerio de Agricultura</p>
+            <p className="text-sm text-gray-500 mt-2">Principal financiador y ente rector.</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-md border-t-4 border-green-600">
+            <h4 className="font-bold text-green-900">Ejecutor</h4>
+            <p className="text-xl font-bold mt-2">AGROSOLIDARIA</p>
+            <p className="text-sm text-gray-500 mt-2">Representante de las 1.000 familias beneficiarias.</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-md border-t-4 border-yellow-500">
+            <h4 className="font-bold text-yellow-800">Aliado Comercial</h4>
+            <p className="text-xl font-bold mt-2">APROARE SAT</p>
+            <p className="text-sm text-gray-500 mt-2">Garantía de compra y estándares de calidad.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Budget Overview */}
+      <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-12">
+        <div className="bg-gray-800 px-6 py-4 flex justify-between items-center">
+          <h3 className="text-white font-bold flex items-center">
+            <DollarSign className="mr-2 h-5 w-5" /> Estructura de Costos Clave
+          </h3>
+          <span className="text-xs text-gray-400 bg-gray-700 px-2 py-1 rounded">Fuente: Presupuesto Oficial</span>
+        </div>
+        <div className="p-6">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Concepto</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Detalle Técnico</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Valor Estimado (COP)</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {financialSummary.map((item, idx) => (
+                  <tr key={idx}>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.category}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{item.detail}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-mono">$ {item.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-xs text-gray-400 text-center italic">
+            * Los valores presentados corresponden a la línea base de costos del proyecto. La auditoría y control de cambios se gestionan a través de la OGA (Unión Temporal Corp. PBA Crear Desarrollo).
+          </p>
+        </div>
+      </div>
+
+      {/* Timeline / Gantt Summary */}
+      <div className="bg-white p-6 rounded-lg shadow-md">
+        <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
+          <BarChart3 className="mr-2" /> Cronograma de Hitos
+        </h3>
+        <div className="space-y-6">
+          {[
+            { phase: "Fase 1: Preparación", status: "completed", desc: "Legalización, socialización y análisis de suelos." },
+            { phase: "Fase 2: Vivero y Material Vegetal", status: "active", desc: "Adquisición de 204.000 árboles y 625.000 colinos." },
+            { phase: "Fase 3: Establecimiento", status: "pending", desc: "Trazado, ahoyado y siembra en los 7 municipios." },
+            { phase: "Fase 4: Sostenimiento", status: "pending", desc: "Planes de fertilización, MIPE y asistencia técnica continua." }
+          ].map((item, index) => (
+            <div key={index} className="flex items-start">
+              <div className="flex flex-col items-center mr-4">
+                <div className={`w-4 h-4 rounded-full ${item.status === 'completed' ? 'bg-green-500' : item.status === 'active' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                {index !== 3 && <div className="h-full w-0.5 bg-gray-200 my-1"></div>}
+              </div>
+              <div>
+                <h4 className="font-bold text-gray-900">{item.phase}</h4>
+                <p className="text-sm text-gray-600">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const ImpactTab = () => (
+  <div className="py-12 bg-white">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionTitle 
+        title="Impacto Social y Ambiental" 
+        subtitle="Alineados con los Objetivos de Desarrollo Sostenible (ODS)" 
+      />
+      
+      {/* Contexto Cerrejón */}
+      <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-8 mb-12 text-white shadow-xl">
+        <div className="flex flex-col md:flex-row items-center">
+          <div className="md:w-2/3 pr-8">
+            <h3 className="text-2xl font-bold mb-4 text-yellow-400">Contexto Estratégico: Transición Justa</h3>
+            <p className="mb-4 text-lg">
+              La Guajira enfrenta un desafío histórico: el cierre gradual de las minas del Cerrejón, lo que implicará una reducción masiva de empleos directos e indirectos.
+            </p>
+            <p className="text-gray-300">
+              Este proyecto no es solo agricultura; es una <strong>estrategia de contingencia social</strong>. Estamos construyendo una economía alternativa basada en la agroecología para absorber la mano de obra y garantizar la seguridad alimentaria de la región.
+            </p>
+          </div>
+          <div className="md:w-1/3 mt-6 md:mt-0 flex justify-center">
+            <AlertTriangle className="h-32 w-32 text-yellow-500 opacity-20 absolute" />
+            <Target className="h-24 w-24 text-green-400 relative z-10" />
+          </div>
+        </div>
+      </div>
+
+      {/* ODS Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {odsImpact.map((ods) => (
+          <div key={ods.id} className="bg-white border border-gray-100 rounded-lg p-6 shadow hover:shadow-lg transition duration-300 text-center">
+            <div className={`w-16 h-16 mx-auto flex items-center justify-center rounded-full text-white font-bold text-2xl mb-4`} 
+                 style={{backgroundColor: ods.id === 1 ? '#E5243B' : ods.id === 8 ? '#A21942' : ods.id === 12 ? '#BF8B2E' : '#3F7E44'}}>
+              {ods.id}
+            </div>
+            <h4 className="font-bold text-gray-900 mb-2">{ods.title}</h4>
+            <p className="text-sm text-gray-600">{ods.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Social Component Details */}
+      <div className="mt-16 bg-green-50 rounded-xl p-8">
+        <h3 className="text-xl font-bold text-green-900 mb-6 text-center">Componente Social y Organizacional</h3>
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="text-center">
+            <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm text-green-600 font-bold">1K</div>
+            <h4 className="font-bold">Familias Beneficiarias</h4>
+            <p className="text-sm text-gray-600 mt-2">Pequeños productores rurales organizados asociativamente.</p>
+          </div>
+          <div className="text-center">
+            <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm text-green-600 font-bold">12</div>
+            <h4 className="font-bold">Meses de Acompañamiento</h4>
+            <p className="text-sm text-gray-600 mt-2">Coordinadores, Trabajadores Sociales y Secretaria para gestión comunitaria.</p>
+          </div>
+          <div className="text-center">
+            <div className="bg-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm text-green-600 font-bold">Edu</div>
+            <h4 className="font-bold">Escuelas de Campo</h4>
+            <p className="text-sm text-gray-600 mt-2">Capacitaciones "Aprender haciendo" en técnicas agroecológicas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const LegalTab = () => (
+  <div className="py-12 bg-gray-50">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionTitle 
+        title="Información Legal y Transparencia" 
+        subtitle="Verificación documental basada en Cámara de Comercio" 
+      />
+      
+      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div className="px-4 py-5 sm:px-6 flex justify-between items-center">
+          <div>
+            <h3 className="text-lg leading-6 font-medium text-gray-900">Entidad Ejecutora</h3>
+            <p className="mt-1 max-w-2xl text-sm text-gray-500">Datos verificados del Certificado de Existencia y Representación.</p>
+          </div>
+          <CheckCircle2 className="h-8 w-8 text-green-500" />
+        </div>
+        <div className="border-t border-gray-200">
+          <dl>
+            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <dt className="text-sm font-medium text-gray-500">Razón Social</dt>
+              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{generalInfo.organization}</dd>
+            </div>
+            <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <dt className="text-sm font-medium text-gray-500">NIT</dt>
+              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{generalInfo.nit}</dd>
+            </div>
+            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <dt className="text-sm font-medium text-gray-500">Representante Legal</dt>
+              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{generalInfo.repLegal}</dd>
+            </div>
+            <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <dt className="text-sm font-medium text-gray-500">Domicilio Principal</dt>
+              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">Urumita, La Guajira</dd>
+            </div>
+            <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+              <dt className="text-sm font-medium text-gray-500">Actividades Económicas</dt>
+              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                <ul className="list-disc pl-5">
+                  <li>A0150: Cultivo de frutas tropicales y subtropicales</li>
+                  <li>A0161: Actividades de apoyo a la agricultura</li>
+                  <li>A0162: Actividades de apoyo a la ganadería (complementario)</li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div className="mt-8 text-center">
+        <p className="text-gray-500 text-sm">
+          Este sitio web es una herramienta de apoyo a la gestión (PMO) y no reemplaza los canales oficiales de comunicación del Ministerio de Agricultura.
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
+const Footer = () => (
+  <footer className="bg-gray-900 text-white">
+    <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h3 className="text-lg font-bold text-green-400 mb-4">AGROSOLIDARIA</h3>
+          <p className="text-gray-400 text-sm">
+            Asociación de Prosumidores y Agroecológicos Seccional Urumita Guajira. Trabajando por la seguridad alimentaria y la economía solidaria.
+          </p>
+        </div>
+        <div>
+          <h3 className="text-lg font-bold text-green-400 mb-4">Ubicación del Proyecto</h3>
+          <ul className="text-gray-400 text-sm space-y-2">
+            <li>Urumita (Sede Principal)</li>
+            <li>El Molino</li>
+            <li>Villanueva</li>
+            <li>La Jagua del Pilar</li>
+            <li>Fonseca, Barrancas, Distracción</li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-lg font-bold text-green-400 mb-4">Contacto PMO</h3>
+          <div className="flex items-center text-gray-400 text-sm mb-2">
+            <FileText className="h-4 w-4 mr-2" />
+            <span>Coordinación General del Proyecto</span>
+          </div>
+          <p className="text-gray-500 text-xs mt-4">
+            NIT: {generalInfo.nit} <br />
+            &copy; 2024-2025. Todos los derechos reservados.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('Inicio');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
+      <Navigation 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+      />
+      
+      <main>
+        {activeTab === 'Inicio' && (
+          <>
+            <Hero setActiveTab={setActiveTab} />
+            <div className="py-12 bg-white">
+              <div className="max-w-7xl mx-auto px-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                  {[
+                    { number: "1.000", label: "Hectáreas" },
+                    { number: "1.000", label: "Familias" },
+                    { number: "7", label: "Municipios" },
+                    { number: "204", label: "Árboles/Ha" },
+                  ].map((stat, i) => (
+                    <div key={i}>
+                      <div className="text-4xl font-extrabold text-green-700">{stat.number}</div>
+                      <div className="text-sm text-gray-500 uppercase tracking-wide font-semibold mt-2">{stat.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <TechnicalTab /> {/* Show Technical highlights on home too */}
+          </>
+        )}
+        
+        {activeTab === 'Técnico' && <TechnicalTab />}
+        {activeTab === 'Gestión PMO' && <PMOTab />}
+        {activeTab === 'Impacto Social' && <ImpactTab />}
+        {activeTab === 'Legal' && <LegalTab />}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
